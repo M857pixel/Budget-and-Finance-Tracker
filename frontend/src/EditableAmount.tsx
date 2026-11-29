@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from 'react'
+import fitAmount from './fitAmount'
 import useEditableAmount from './useEditableAmount'
 
 export default function EditableAmount({ editor, label, amount, error, allowNegative = false, className = 'budget-value' }: {
@@ -8,6 +10,17 @@ export default function EditableAmount({ editor, label, amount, error, allowNega
     allowNegative?: boolean
     className?: string
 }) {
+    const buttonRef = useRef<HTMLButtonElement>(null)
+    useLayoutEffect(() => {
+        const button = buttonRef.current
+        if (!button) return
+        const fit = () => fitAmount(button)
+        fit()
+        const observer = new ResizeObserver(fit)
+        observer.observe(button)
+        return () => observer.disconnect()
+    }, [amount, editor.editing, error])
+
     const currency = (value: number) => new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(value)
     return <>
         {editor.editing ? <form onSubmit={(event) => { event.preventDefault(); void editor.save() }}>
@@ -19,7 +32,7 @@ export default function EditableAmount({ editor, label, amount, error, allowNega
                 <button type="submit" disabled={editor.saving}>{editor.saving ? 'Saving...' : 'Save'}</button>
                 <button type="button" disabled={editor.saving} onClick={editor.cancel}>Cancel</button>
             </div>
-        </form> : <button type="button" className={`editable-amount ${className}`} disabled={amount === undefined || editor.saving}
+        </form> : <button ref={buttonRef} type="button" className={`editable-amount ${className}`} disabled={amount === undefined || editor.saving}
             aria-label={amount !== undefined ? `Edit ${label.toLowerCase()}: ${currency(amount)}` : `Loading ${label.toLowerCase()}`}
             onClick={editor.start}>
             <span>{amount !== undefined ? currency(amount) : error ? 'Unavailable' : 'Loading...'}</span>

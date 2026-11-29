@@ -1,13 +1,18 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import EditableAmount from './EditableAmount'
+import fitAmount from './fitAmount'
 import useEditableAmount from './useEditableAmount'
+
+const DonutChart = lazy(() => import('./DonutChart'))
+const dollars = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' })
+type MonthlyTotals = { total: number; spent: number }
 
 export default function MonthlySummary({ userId, refresh }: { userId: number; refresh: number }) {
     const [month, setMonth] = useState(() => {
         const today = new Date()
         return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`
     })
-    const [result, setResult] = useState<{ request: string; total?: number; error?: string } | null>(null)
+    const [result, setResult] = useState<{ request: string; totals?: MonthlyTotals; error?: string } | null>(null)
     const request = `${userId}/${month}/${refresh}`
     const [budgetResult, setBudgetResult] = useState<{ request: string; amount?: number; error?: string } | null>(null)
     const budget = budgetResult?.request === request ? budgetResult : null
@@ -54,13 +59,20 @@ export default function MonthlySummary({ userId, refresh }: { userId: number; re
         const controller = new AbortController()
         const loadTotal = async () => {
             try {
-                const response = await fetch(`http://${window.location.hostname}:8080/api/users/${userId}/transactions/total?month=${month}`, {
+                const response = await fetch(`http://${window.location.hostname}:8080/api/users/${userId}/transactions/month?month=${month}`, {
                     credentials: 'include', signal: controller.signal,
                 })
                 if (!response.ok) throw new Error('Could not load monthly total.')
-                const total: unknown = await response.json()
-                if (typeof total !== 'number' || !Number.isFinite(total)) throw new Error('Invalid total.')
-                if (!controller.signal.aborted) setResult({ request, total })
+                const transactions: { amount: number }[] = await response.json()
+                let netCents = 0
+                let spentCents = 0
+                for (const { amount } of transactions) {
+                    if (typeof amount !== 'number' || !Number.isFinite(amount)) throw new Error('Invalid transaction amount.')
+                    const cents = Math.round(amount * 100)
+                    netCents += cents
+                    if (cents < 0) spentCents -= cents
+                }
+                if (!controller.signal.aborted) setResult({ request, totals: { total: netCents / 100, spent: spentCents / 100 } })
             } catch {
                 if (!controller.signal.aborted) setResult({ request, error: 'Could not load monthly total. Please try again.' })
             }
@@ -70,49 +82,65 @@ export default function MonthlySummary({ userId, refresh }: { userId: number; re
     }, [userId, month, refresh, request])
 
     const current = result?.request === request ? result : null
+    const total = current?.totals?.total
+    const spent = current?.totals?.spent
+    const limit = budget?.amount
+    const breakdown = spent !== undefined && limit !== undefined ? [
+        { label: 'Spent', value: Math.min(spent, limit), amount: dollars.format(spent), fill: '#a487ff' },
+        { label: 'Remaining', value: Math.max(0, limit - spent), amount: dollars.format(Math.max(0, limit - spent)), fill: 'var(--subtext)' },
+    ] : null
     const cards = useRef<HTMLDivElement>(null)
 
     useLayoutEffect(() => {
         const grid = cards.current
         if (!grid) return
         const fitValues = () => {
-            for (const value of grid.querySelectorAll<HTMLElement>('.summary-value, .budget-value')) {
-                value.style.removeProperty('--summary-fitted-size')
-                const label = value.firstElementChild
-                if (!label) continue
-                const overflow = label.scrollWidth - label.clientWidth
-                if (overflow <= 0 || value.clientWidth === 0) continue
-                const size = parseFloat(getComputedStyle(value).fontSize)
-                const fittedSize = size * value.clientWidth / (value.clientWidth + overflow + 1)
-                value.style.setProperty('--summary-fitted-size', `${fittedSize}px`)
-            }
+            grid.querySelectorAll<HTMLElement>('.summary-value').forEach(fitAmount)
         }
 
         fitValues()
         const observer = new ResizeObserver(fitValues)
         observer.observe(grid)
         return () => observer.disconnect()
-    }, [budget?.amount, budget?.error, current?.total, current?.error, editor.editing])
+    }, [budget?.amount, total, current?.error])
 
     return (
         <section className="monthly-summary" aria-label="Monthly overview">
-            <label className="summary-month" htmlFor="summary-month">Month
+            <label className="summary-month" htmlFor="summary-month">Year and Month
                 <input id="summary-month" type="month" required value={month} disabled={editor.saving}
                     onChange={(event) => { if (event.target.value) setMonth(event.target.value) }} />
             </label>
-            <div className="summary-cards" ref={cards}>
-                <div className="summary-card"><h2>Monthly Budget</h2>
-                    <EditableAmount editor={editor} label="Monthly budget" amount={budget?.amount} error={budget?.error} />
-                </div>
-                <div className="summary-card"><h2>Monthly Total</h2>
-                    <p className="summary-value" role="status"><span>{current?.total !== undefined
-                        ? new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(current.total)
-                        : current?.error ? 'Unavailable' : 'Loading...'}</span></p>
-                </div>
-                <div className="summary-card"><h2>Remaining</h2>
-                    <p className="summary-value" role="status"><span>{budget?.amount !== undefined && current?.total !== undefined
-                        ? new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(budget.amount + current.total)
-                        : budget?.error || current?.error ? 'Unavailable' : 'Loading...'}</span></p>
+            <div className="summary-layout">
+                <section className="summary-card budget-breakdown" aria-labelledby="budget-breakdown-title">
+                    <h2 id="budget-breakdown-title">Monthly Budget Breakdown</h2>
+                    {breakdown && limit !== undefined && spent !== undefined ? <>
+                        {limit > 0 && <div className="budget-breakdown-plot">
+                            <Suspense fallback={null}><DonutChart data={breakdown} height={188} /></Suspense>
+                        </div>}
+                        <ul>
+                            {breakdown.map(slice => <li key={slice.label}>
+                                <span className="budget-swatch" style={{ backgroundColor: slice.fill }} aria-hidden="true" />
+                                {slice.label} <strong>{slice.amount}</strong>
+                            </li>)}
+                        </ul>
+                        {limit === 0 ? <p>Set a monthly budget to see the chart.</p>
+                            : spent > limit && <p>Over budget by {dollars.format(spent - limit)}.</p>}
+                    </> : <p role="status">{budget?.error || current?.error ? 'Unavailable' : 'Loading...'}</p>}
+                </section>
+                <div className="summary-cards" ref={cards}>
+                    <div className="summary-card"><h2>Monthly Budget</h2>
+                        <EditableAmount editor={editor} label="Monthly budget" amount={budget?.amount} error={budget?.error} />
+                    </div>
+                    <div className="summary-card"><h2>Monthly Total</h2>
+                        <p className="summary-value" role="status"><span>{total !== undefined
+                            ? dollars.format(total)
+                            : current?.error ? 'Unavailable' : 'Loading...'}</span></p>
+                    </div>
+                    <div className="summary-card"><h2>Remaining</h2>
+                        <p className="summary-value" role="status"><span>{limit !== undefined && total !== undefined
+                            ? dollars.format(limit + total)
+                            : budget?.error || current?.error ? 'Unavailable' : 'Loading...'}</span></p>
+                    </div>
                 </div>
             </div>
             {current?.error && <p role="alert">{current.error}</p>}

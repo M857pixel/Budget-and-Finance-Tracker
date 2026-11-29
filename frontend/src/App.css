@@ -105,9 +105,12 @@ sup {
 }
 
 .dashboard {
+  --assistant-toggle-size: clamp(5rem, 4rem + 4vw, 6rem);
+  --assistant-bottom: max(1rem, env(safe-area-inset-bottom));
   max-width: 1000px;
   margin: 0 auto;
   padding: 24px;
+  padding-bottom: calc(var(--assistant-toggle-size) + var(--assistant-bottom) + 1rem);
 }
 
 .dashboard h1 {
@@ -171,6 +174,52 @@ sup {
   margin: 0 0 4px;
   font-size: 1rem;
   color: var(--text);
+}
+
+.recent-transactions {
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  text-align: left;
+  container-type: inline-size;
+}
+
+.recent-transactions ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent-transactions li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 4px 12px;
+  padding-block: 6px;
+  overflow-wrap: anywhere;
+}
+
+.recent-transactions li + li {
+  border-top: 1px solid var(--border);
+}
+
+.recent-transactions time {
+  font-size: var(--font-small);
+}
+
+.recent-transactions strong {
+  text-align: right;
+}
+
+@container (max-width: 24rem) {
+  .recent-transactions li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .recent-transactions time {
+    grid-row: 2;
+  }
 }
 
 .balance {
@@ -314,7 +363,8 @@ sup {
 
   .dashboard {
     width: 100%;
-    padding: 16px;
+    padding-top: 16px;
+    padding-inline: 16px;
   }
 
   .topbar {
@@ -337,7 +387,7 @@ sup {
 
 .assistant-widget {
   position: fixed;
-  bottom: max(1rem, env(safe-area-inset-bottom));
+  bottom: var(--assistant-bottom);
   right: max(1rem, env(safe-area-inset-right));
   z-index: 10;
   display: flex;
@@ -347,16 +397,26 @@ sup {
 }
 
 .assistant-toggle {
-  width: 3rem;
-  height: 3rem;
+  width: var(--assistant-toggle-size);
+  height: var(--assistant-toggle-size);
   padding: 0;
+  border: 2px solid #a5eaff;
   border-radius: 50%;
+  background: var(--subtext);
+  color: var(--bg);
+  font-size: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1;
   box-shadow: var(--shadow);
+}
+
+.assistant-toggle:hover {
+  background: #a5eaff;
 }
 
 .assistant-chat {
   width: min(28rem, calc(100vw - 1rem - max(1rem, env(safe-area-inset-right))));
-  max-height: calc(100dvh - 4.75rem - max(1rem, env(safe-area-inset-bottom)));
+  max-height: calc(100dvh - var(--assistant-toggle-size) - var(--assistant-bottom) - 1.75rem);
   overflow: auto;
   padding: 16px;
   border: 1px solid var(--border);
@@ -474,23 +534,63 @@ sup {
   margin-bottom: 16px;
 }
 
+.summary-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
 .summary-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 8px;
 }
 
 .summary-card {
   min-width: 0;
-  padding: 24px;
+  padding: 12px 16px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
 }
 
 .summary-card h2 {
+  margin: 0;
   font-size: 1rem;
   color: var(--subtext);
+}
+
+.budget-breakdown {
+  display: flex;
+  flex-direction: column;
+}
+
+.budget-breakdown-plot {
+  width: min(100%, 20rem);
+  min-height: 188px;
+  margin: auto;
+}
+
+.budget-breakdown ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.budget-breakdown p {
+  margin-top: 8px;
+  text-align: center;
+}
+
+.budget-swatch {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-inline-end: 0.4em;
+  border-radius: 50%;
 }
 
 .budget-value {
@@ -515,9 +615,9 @@ sup {
 .summary-card .budget-value {
   display: flex;
   align-items: center;
-  margin: 16px 0;
+  margin: 0;
   min-height: 44px;
-  font-size: var(--summary-fitted-size, clamp(1.5rem, 1rem + 2vw, 2.5rem));
+  font-size: var(--fitted-amount-size, clamp(1.375rem, 1rem + 1.5vw, 2rem));
   font-weight: 700;
   line-height: 1.2;
   width: 100%;
@@ -525,13 +625,13 @@ sup {
 }
 
 .summary-value span,
-.summary-card .budget-value span {
+.editable-amount span {
   min-width: 0;
 }
 
 @media (max-width: 640px) {
-  .summary-cards {
-    grid-template-columns: 1fr;
+  .summary-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -548,10 +648,13 @@ sup {
 }
 
 .transaction-amount-value {
+  width: clamp(5rem, 15vw, 10rem);
   background: transparent;
   color: inherit;
   border: 0;
   padding: 0;
+  font-size: var(--fitted-amount-size, 1rem);
+  white-space: nowrap;
 }
 
 .transaction-amount-value:hover {

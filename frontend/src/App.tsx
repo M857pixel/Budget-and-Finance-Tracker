@@ -277,6 +277,10 @@ function App() {
     const historyCatalogCache = useRef<{ userId: number; refresh: number; transactions: Transaction[] } | null>(null)
 
     const availableHistory = historyCatalog.filter((transaction) => transaction.userId === currentUserId)
+    const recentTransactions = activeTab === 'add'
+        ? availableHistory.sort((first, second) => second.date.localeCompare(first.date)
+            || second.transactionId - first.transactionId).slice(0, 3)
+        : []
     const historyTypes = Array.from(new Set(availableHistory.map((transaction) => transaction.type).filter(Boolean)))
         .sort((first, second) => first.localeCompare(second))
     const historyYears = Array.from(new Set([
@@ -286,9 +290,9 @@ function App() {
     const historyFiltersSelected = historyTypeFilter !== 'All'
         || historyMonthFilter !== 'All' || historyYearFilter !== 'All'
 
-    // Load the full history only when needed for filter options or an unfiltered view.
+    // Share the unfiltered history between the recent list and the history tab.
     useEffect(() => {
-        if (activeTab !== 'history' || currentUserId === null) return
+        if ((activeTab !== 'add' && activeTab !== 'history') || currentUserId === null) return
         const controller = new AbortController()
         const loadHistory = async () => {
             setHistoryError('')
@@ -309,9 +313,9 @@ function App() {
                             : 'Could not load transactions. Reopen this tab to try again.')
                     }
                     const received: Transaction[] = await response.json()
+                    if (controller.signal.aborted) return
                     saved = received.filter((transaction) => transaction.userId === currentUserId)
                     historyCatalogCache.current = { userId: currentUserId, refresh: summaryRefresh, transactions: saved }
-                    setHistoryCatalog(saved)
                 }
                 if (controller.signal.aborted) return
                 setHistoryCatalog(saved)
@@ -625,6 +629,8 @@ function App() {
                 sessionStorage.removeItem('currentUser')
                 // clear history when logging out
                 setTransactions([])
+                setHistoryCatalog([])
+                historyCatalogCache.current = null
                 setHistoryError('')
                 setDeleteError('')
                 setRecurringError('')
@@ -670,6 +676,20 @@ function App() {
             <section className="content">
                 {activeTab === 'add' && (
                     <section className="transaction-add">
+                        <section className="recent-transactions" aria-labelledby="recent-transactions-heading">
+                            <h2 id="recent-transactions-heading">Recent Transactions</h2>
+                            {historyError ? <p role="status">{historyError}</p>
+                                : recentTransactions.length > 0 ? <ul>
+                                    {recentTransactions.map((transaction) => (
+                                        <li key={transaction.transactionId}>
+                                            <span>{transaction.name}</span>
+                                            <time dateTime={transaction.date}>{displayDate(transaction.date)}</time>
+                                            <strong>{usdFormatter.format(transaction.amount)}</strong>
+                                        </li>
+                                    ))}
+                                </ul> : <p role="status">{isLoadingHistoryCatalog
+                                    ? 'Loading transactions…' : 'No transactions saved yet.'}</p>}
+                        </section>
 
                         <form className="transaction-form" onSubmit={(event) => {
                                 event.preventDefault()

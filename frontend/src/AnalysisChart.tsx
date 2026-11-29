@@ -1,5 +1,6 @@
-import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
+import { BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import type { Diagram } from './ConversationDiagram'
+import DonutChart from './DonutChart'
 import { ChartActiveDot, ChartTooltipContent } from './components/charts/charts-base'
 
 export type ChartType = 'donut' | 'bar' | 'line'
@@ -22,20 +23,16 @@ export default function AnalysisChart({ result, chart }: { result: AnalysisResul
         <h3>{result.action.replaceAll('_', ' ')}</h3>
         <p className="analysis-period">{result.startDate && result.endDate ? `${result.startDate} – ${result.endDate} · Ledger currency` : 'Full ledger · Ledger currency'}</p>
         {unsupportedDonut ? <p>Use a bar or line chart for values below zero.</p> : showChart ? <div className="analysis-plot" role="img" aria-label={`${chart} chart. Exact values are in the table below.`}>
+            {chart === 'donut' ? <DonutChart data={data.map((point, i) => ({ ...point, fill: colors[i % colors.length] }))} /> :
             <ResponsiveContainer width="100%" height={250}>
-                {chart === 'donut' ? <PieChart>
-                    <Pie data={data} dataKey="value" nameKey="label" innerRadius="55%" outerRadius="80%" isAnimationActive={false}>
-                        {data.map((point, i) => <Cell key={point.label} fill={colors[i % colors.length]} />)}
-                    </Pie>
-                    <Tooltip content={ChartTooltipContent} />
-                </PieChart> : chart === 'bar' ? <BarChart data={data} margin={{ left: 4, right: 12, bottom: 24 }}>
+                {chart === 'bar' ? <BarChart data={data} margin={{ left: 4, right: 12, bottom: 24 }}>
                     <CartesianGrid vertical={false} stroke="var(--border)" /><XAxis dataKey="label" /><YAxis width={65} />
                     <Tooltip content={ChartTooltipContent} /><Bar dataKey="value" name="Amount" fill={colors[0]} radius={[4, 4, 0, 0]} isAnimationActive={false} />
                 </BarChart> : <LineChart data={data} margin={{ left: 4, right: 12, bottom: 24 }}>
                     <CartesianGrid vertical={false} stroke="var(--border)" /><XAxis dataKey="label" /><YAxis width={65} />
                     <Tooltip content={ChartTooltipContent} /><Line type="linear" dataKey="value" name="Amount" stroke={colors[0]} strokeWidth={2} activeDot={<ChartActiveDot />} isAnimationActive={false} />
                 </LineChart>}
-            </ResponsiveContainer>
+            </ResponsiveContainer>}
         </div> : <p>No matching amounts to chart.</p>}
         <details><summary>Exact chart values</summary>
             <table><caption>Amounts calculated by PocketLedger</caption><thead><tr><th scope="col">Group</th><th scope="col">Amount</th></tr></thead>
