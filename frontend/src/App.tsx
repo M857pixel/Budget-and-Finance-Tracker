@@ -2,6 +2,7 @@ import './App.css'
 import AccountRecovery from './AccountRecovery'
 import AssistantChat from './AssistantChat'
 import MonthlySummary from './MonthlySummary'
+import PasswordRequirements, { meetsPasswordRequirements } from './PasswordRequirements'
 import TransactionAmount from './TransactionAmount'
 import TransactionField from './TransactionField'
 import { useEffect, useRef, useState } from 'react'
@@ -79,10 +80,7 @@ function App() {
     const [firstName, setFirstName] = useState('')
     const [lastName, setLastName] = useState('')
     const passwordsMismatch = confirmPassword.length > 0 && confirmPassword !== password
-    const meetsPasswordRequirements = password.length >= 8
-        && /[A-Z]/.test(password)
-        && /[0-9]/.test(password)
-        && /[^\p{L}\p{N}\s]/u.test(password)
+    const validPassword = meetsPasswordRequirements(password)
 
     const switchAuthScreen = () => {
         setAuthScreen((screen) => screen === 'login' ? 'create' : 'login')
@@ -100,7 +98,7 @@ function App() {
             setLoginError('Enter your first and last name.')
             return
         }
-        if (authScreen === 'create' && !meetsPasswordRequirements) {
+        if (authScreen === 'create' && !validPassword) {
             setLoginError('Use at least 8 characters, including an uppercase letter, a number, and a symbol.')
             return
         }
@@ -581,6 +579,7 @@ function App() {
                         onChange={(event) => setPassword(event.target.value)} />
                     {authScreen === 'create' && (
                         <>
+                            <PasswordRequirements password={password} />
                             <label htmlFor="confirm-password">Confirm password</label>
                             <input id="confirm-password" type="password" autoComplete="new-password"
                                 required maxLength={50} disabled={isLoggingIn} value={confirmPassword}
@@ -590,12 +589,7 @@ function App() {
                             {passwordsMismatch && <p id="password-mismatch" role="alert">Passwords do not match.</p>}
                         </>
                     )}
-                    {authScreen === 'create' && (
-                        <p id="password-requirements" className="auth-note">
-                            Use 8–50 characters with at least one uppercase letter, one number, and one symbol (e.g. !, @, #).
-                        </p>
-                    )}
-                    <button type="submit" disabled={isLoggingIn || (authScreen === 'create' && (!meetsPasswordRequirements || passwordsMismatch))}>
+                    <button type="submit" disabled={isLoggingIn || (authScreen === 'create' && (!validPassword || passwordsMismatch))}>
                         {isLoggingIn ? (authScreen === 'create' ? 'Creating account...' : 'Logging in...') : (authScreen === 'create' ? 'Create account' : 'Log in')}
                     </button>
                     <button type="button" className="auth-secondary" disabled={isLoggingIn} onClick={switchAuthScreen}>

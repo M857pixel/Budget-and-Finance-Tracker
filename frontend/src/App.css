@@ -93,9 +93,20 @@ textarea:focus-visible {
   color: var(--text);
 }
 
-.auth-note {
+.password-requirements {
+  margin: 8px 0 12px;
+  padding: 0;
+  list-style: none;
+  text-align: left;
   font-size: var(--font-small);
-  color: var(--subtext);
+}
+
+.password-requirements .requirement-met {
+  color: #86efac;
+}
+
+.password-requirements .requirement-unmet {
+  color: #fca5a5;
 }
 
 small,
