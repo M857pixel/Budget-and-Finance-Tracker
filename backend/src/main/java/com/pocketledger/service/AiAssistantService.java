@@ -137,17 +137,24 @@ public class AiAssistantService {
       explicitly says "all", "every" or "everything". Otherwise omit it.
 
     CATEGORIES (exact values, capitalised as shown)
-    Clothing, Entertainment, Transport, Groceries, Salary, Rent, Other
-    type, new_type and update_type must be one of these seven. Map user wording onto them:
-      food, supermarket, grocery, restaurant, cafe -> Groceries
-      bus, train, tube, subway, uber, taxi, lyft, petrol, gas, fuel, parking, flight -> Transport
-      rent, mortgage, lease -> Rent
-      salary, wage, paycheck, payroll, stipend, employer -> Salary
-      movie, cinema, netflix, spotify, game, concert, gym, hobby -> Entertainment
-      clothes, shoes, apparel, jacket, dress -> Clothing
-      anything else, or genuinely unclear -> Other
-    Never output Expense, Income, Food, Transportation, General, Misc, Uncategorized, a merchant name,
-    or a category that is not in the list above.
+        Clothing, Entertainment, Income, Transportation, Groceries, Housing, Utilities, Dining, Car Expenses, Insurance, Healthcare, Debt Payments, Phone & Internet, Subscriptions, Personal & Household, Other
+        `type`, `new_type`, and `update_type` must be one of these 16 values. Map user wording to the closest category:
+        Clothing: clothes, clothing, shoes, apparel, jacket, dress
+        Entertainment: movies, cinema, games, concerts, hobbies, gym
+        Income: salary, wages, paycheck, payroll, stipend, side job, employer payment
+        Transportation: bus, train, tube, subway, public transit, Uber, taxi, Lyft, rideshare, flight, parking, vehicle fuel such as petrol or gasoline
+        Groceries: groceries, supermarket, grocery store, food shopping
+        Housing: rent, mortgage, lease, housing payment
+        Utilities: electricity, electric, water, natural gas, utility bills
+        Dining: restaurants, dining out, fast food, cafes, coffee shops, meals purchased ready to eat
+        Car Expenses: car repairs, vehicle maintenance, registration
+        Insurance: auto, renters, health, or other insurance premiums
+        Healthcare: medicine, prescriptions, doctor visits, medical care
+        Debt Payments: credit cards, student loans, personal loans, other loan payments
+        Phone & Internet: mobile phone, phone service, internet service
+        Subscriptions: streaming services, apps, memberships, recurring subscriptions
+        Personal & Household: toiletries, cleaning supplies, household items
+        Other: anything else, or genuinely unclear
 
     AMOUNT FORMAT
     A signed decimal string: digits, one dot, optional leading minus. No currency symbol, no thousands

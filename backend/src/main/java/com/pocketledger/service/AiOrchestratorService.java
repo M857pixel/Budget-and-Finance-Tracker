@@ -57,8 +57,9 @@ public class AiOrchestratorService {
     private final TransactionRepository transactionRepository;
     private final UserRepository userRepository;
     public static final Set<String> VALID_CATEGORIES = Set.of(
-            "Clothing", "Entertainment", "Transport", "Groceries",
-            "Salary", "Rent", "Other"
+            "Housing", "Utilities", "Groceries", "Dining", "Transportation",
+            "Car Expenses", "Insurance", "Healthcare", "Debt Payments", "Phone & Internet",
+            "Subscriptions", "Personal & Household", "Clothing", "Entertainment", "Income", "Other"
     );
 
     /** Initializes repository dependencies for complex operation execution. */

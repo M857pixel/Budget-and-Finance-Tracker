@@ -25,7 +25,8 @@ const transactionTypes = ['Housing',
 'Personal & Household',
 'Clothing',
 'Entertainment',
-'Income', ]
+'Income',
+'Other',]
 const transactionMonths = [
     { value: '01', label: 'January' },
     { value: '02', label: 'February' },
