@@ -25,7 +25,8 @@ const transactionTypes = ['Housing',
 'Personal & Household',
 'Clothing',
 'Entertainment',
-'Income', ]
+'Income',
+'Other',]
 const transactionMonths = [
     { value: '01', label: 'January' },
     { value: '02', label: 'February' },
@@ -808,8 +809,8 @@ function App() {
                                             <td><TransactionField label="Transaction name" kind="name" value={transaction.name}
                                                 onSave={(name) => saveTransactionField(transaction, { name })}>{transaction.name}</TransactionField></td>
                                             <td><TransactionField label="Transaction type" kind="type" value={transaction.type}
-                                                options={[...new Set([transaction.type, ...transactionTypes, ...historyTypes])]}
-                                                onSave={(type) => saveTransactionField(transaction, { type })}>{transaction.type}</TransactionField></td>
+                                                                  options={[...new Set([transaction.type, ...transactionTypes, ...historyTypes])]}
+                                                                  onSave={(type) => saveTransactionField(transaction, { type })}>{transaction.type}</TransactionField></td>
                                             <td><TransactionAmount userId={transaction.userId} transactionId={transaction.transactionId}
                                                 amount={transaction.amount} onSaved={(amount) => {
                                                     setTransactions((current) => current.map((saved) => saved.transactionId === transaction.transactionId
@@ -821,7 +822,7 @@ function App() {
                                                 <time dateTime={transaction.date}>{displayDate(transaction.date)}</time>
                                             </TransactionField></td>
                                             <td><TransactionField label="Transaction description" kind="description" value={transaction.description ?? ''}
-                                                onSave={(description) => saveTransactionField(transaction, { description })}>
+                                                                  onSave={(description) => saveTransactionField(transaction, { description })}>
                                                 {transaction.description || '—'}
                                             </TransactionField></td>
                                             <td><input type="checkbox" checked={transaction.recurring}

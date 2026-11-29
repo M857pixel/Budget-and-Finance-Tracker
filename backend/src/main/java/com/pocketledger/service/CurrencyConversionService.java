@@ -77,11 +77,15 @@ public class CurrencyConversionService {
 
             return rateNode.decimalValue();
 
+        } catch (CurrencyConversionException e) {
+            throw e;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new CurrencyConversionException("Interrupted while fetching exchange rate", e);
+            throw new CurrencyConversionException(
+                    "Interrupted while fetching exchange rate", e);
         } catch (Exception e) {
-            throw new CurrencyConversionException("Error fetching exchange rate", e);
+            throw new CurrencyConversionException(
+                    "Error fetching exchange rate", e);
         }
     }
 
