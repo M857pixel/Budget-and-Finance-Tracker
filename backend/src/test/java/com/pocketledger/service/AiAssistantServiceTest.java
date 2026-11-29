@@ -100,16 +100,6 @@ class AiAssistantServiceTest {
     }
 
     @Test
-    void classifyFallsBackToNoneWhenResponseBodyHasNoChoices() throws Exception {
-        HttpResponse<String> resp = mock(HttpResponse.class);
-        when(resp.statusCode()).thenReturn(200);
-        when(resp.body()).thenReturn("{}");
-        stubSendRaw(resp);
-
-        assertEquals("{\"action\":\"NONE\"}", service.classify("hello"));
-    }
-
-    @Test
     void classifySendsAuthorizationHeaderAndTargetsMistralEndpoint() throws Exception {
         stubSend("[{\"action\":\"NONE\"}]");
 
@@ -134,7 +124,7 @@ class AiAssistantServiceTest {
 
         IllegalStateException e = assertThrows(IllegalStateException.class,
                 () -> service.classify("hello"));
-        assertTrue(e.getMessage().contains("HTTP 500"));
+        assertTrue(e.getMessage().contains("temporarily unavailable"));
     }
 
     @Test

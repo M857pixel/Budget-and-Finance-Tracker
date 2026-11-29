@@ -8,10 +8,13 @@
  *    - Returns null when input is absent, blank, or unparseable — callers distinguish
  *      "missing" from "invalid" as needed
  * 2. date(String, LocalDate) → LocalDate
- *    - YYYY-MM-DD
- *    - Returns the caller-supplied fallback when input is absent or malformed
+ *    - Parses strict YYYY-MM-DD (ISO local date)
+ *    - Returns the caller-supplied fallback when input is absent or malformed,
+ *      letting each caller decide whether the fallback is "today", null, etc.
  * 3. isBlank(String) → boolean
- *    - Null-safe emptiness check used throughout validation of required parameters
+ *    - Null-safe emptiness/whitespace check used when validating required parameters
+ *
+ * All methods are static; the class is final with a private constructor.
  */
 
 

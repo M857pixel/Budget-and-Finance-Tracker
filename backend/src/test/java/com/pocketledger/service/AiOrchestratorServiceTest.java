@@ -141,10 +141,10 @@ class AiOrchestratorServiceTest {
 
         String result = service.executeComplexOperation(new AiActionClassification(
                 "UPDATE_TRANSACTION_TYPE_BULK",
-                params("search_criteria", "bill", "new_type", "Rent")), 1L);
+                params("search_criteria", "bill", "new_type", "Housing")), 1L);
 
         assertTrue(result.startsWith("Updated 1 transaction"));
-        assertEquals("Rent", t.getTransactionType());
+        assertEquals("Housing", t.getTransactionType());
         verify(transactionRepository).save(t);
     }
 
