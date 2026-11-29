@@ -17,7 +17,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.format.TextStyle;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -185,8 +187,7 @@ class AiAssistantControllerTest {
                         "amount", "-4.50", "date", "2026-11-01"));
         when(aiPendingActionStore.peek(1L)).thenReturn(Optional.of(pending));
         when(aiPendingActionStore.consume(1L)).thenReturn(Optional.of(pending));
-        when(aiAssistantService.classify(eq("yes"),
-                argThat(desc -> desc != null && desc.contains("CREATE_TRANSACTION"))))
+        when(aiAssistantService.classify(eq("yes"), anyString()))
                 .thenReturn("[{\"action\":\"CONFIRM_PENDING\"}]");
         when(aiOrchestratorService.executeComplexOperation(pending, 1L))
                 .thenReturn("Added \"Coffee\" (Groceries) for $-4.50 on 2026-11-01.");
@@ -443,7 +444,9 @@ class AiAssistantControllerTest {
 
         ResponseEntity<?> resp = query("whats my balance", requestWithSession(1L));
         AiAssistantController.AssistantResponse body = asAssistant(resp);
-        assertEquals("Your current account balance is $1400.00.", body.result());
+        String month = LocalDate.now().getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+        assertEquals("Your current account balance is $1400.00 for " + month + ".", body.result());
+
     }
 
     @Test

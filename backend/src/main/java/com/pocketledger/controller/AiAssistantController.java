@@ -3,7 +3,7 @@
  *
  * This controller manages the complete intent classification workflow, routing user queries
  * through a confirmation control flow that distinguishes between read operations that are
- * executed immediately and write operations that requiring explicit user confirmation.
+ * executed immediately and write operations that require explicit user confirmation.
  *
  * Key Responsibilities:
  * 1. Authenticate requests and validate user sessions before processing
@@ -11,20 +11,33 @@
  * 3. Forward queries to AiAssistantService for natural language classification via Mistral AI
  * 4. Validate classified action parameters before storage or execution
  * 5. Store write actions in pending state and request user confirmation
+ *    (missing details return CLARIFICATION_REQUIRED and stay pending until supplied)
  * 6. Execute read actions immediately and format human-readable responses
  * 7. Route complex multi-step operations to AiOrchestratorService
+ * 8. Attach chart payloads (bar/line/donut) to analysis-style read responses
+ *    via AnalysisResponse when the action warrants visualization
  *
  * Confirmation Flow:
- * - First request with write intent → stored as pending, user asked "Shall I go ahead?"
- * - Follow-up "yes"/"confirm" → CONFIRM_PENDING triggers execution
- * - Follow-up "no"/"cancel" → CANCEL_PENDING clears pending action
+ * - First request with write intent → validated, stored as pending, user asked "Shall I go ahead?"
+ * - Follow-up "yes"/"confirm" → CONFIRM_PENDING re-validates (amendments may have fixed
+ *   earlier missing details) and executes
+ * - Follow-up "no"/"cancel" → CANCEL_PENDING clears the pending action
+ * - Changed detail → treated as an amendment: same action re-stored with the updated
+ *   parameters, never executed without confirmation
  * - New unrelated query → pending action ignored, classified normally
  *
  * Action Categories:
  * READ (immediate): GET_MOST_RECENT_TRANSACTION, CURRENT_BALANCE_QUERY, GET_SPENDING_TOTAL,
- *                   GET_TRANSACTION_SUMMARY, RECENT_TRANSACTIONS_LIST
+ *                   GET_TRANSACTION_SUMMARY, RECENT_TRANSACTIONS_LIST, SEARCH_TRANSACTIONS_BY_KEYWORD,
+ *                   CONVERT_CURRENCY, GET_MONTHLY_BUDGET, COMPARE_SPENDING,
+ *                   PROJECT_MONTHLY_SPENDING, PROJECT_YEARLY_SPENDING, PROJECT_CATEGORY_SPENDING
  * WRITE (confirm):  CREATE_TRANSACTION, UPDATE_TRANSACTION_TYPE_BULK, UPDATE_SINGLE_TRANSACTION,
  *                   DELETE_TRANSACTION
+ *
+ * Multi-action messages are supported: the AI may return a JSON array of up to
+ * MAX_ACTIONS_PER_MESSAGE classifications, which are executed in order and
+ * concatenated into a single "MULTI" response (the first terminal case — NONE,
+ * confirmation, or cancellation — ends processing early).
  */
 
 

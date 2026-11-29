@@ -7,22 +7,24 @@
  * operations.
  *
  * Core Functions:
- * 1. Maintains system prompt defining all valid actions, parameters, and category mappings
- * 2. Calls Mistral API (ministral-8b-latest) with zero temperature for deterministic output
- * 3. Optionally includes pending action context for confirmation dialogue handling
- * 4. Resolves relative dates against current date injected at runtime
- * 5. Strips markdown/code fences from AI responses before JSON parsing
- * 6. Falls back to NONE action when AI output is malformed or ambiguous
- *
- * Output Contract:
- * - Returns strictly formatted JSON: {action: "...", parameters: {...}}
- * - All parameter values are flat strings (no nesting, arrays, or typed values)
- * - Action names and category values remain in English regardless of user language
- * - Amounts use signed decimal strings (-42.50 for expenses, positive for income)
- * - Dates resolved to YYYY-MM-DD format
- *
+ * 1. Maintains the system prompt defining all valid actions, parameters, and category mappings
+ * 2. Calls the Mistral API (ministral-8b-latest) with zero temperature for deterministic output
+ * 3. Returns a JSON ARRAY of action objects, one per distinct request in the user's message (single requests still yield a one-element array)
+ * 4. Optionally injects pending-action context for confirmation/amendment dialogue handling
+ * 5. Injects today's date as a system message so relative dates resolve to YYYY-MM-DD
+ * 6. Strips markdown/code fences from AI responses before JSON validation
+ * 7. Falls back to a NONE action when the AI output is malformed
+
+ * Output Contract (validated here, parsed downstream):
+ * - Array of {"action":"...","parameters":{...}} objects; flat string parameters only
+ * - Action/category values stay in English regardless of user language
+ * - Amounts are signed decimal strings (negative = money leaving the account)
+
  * Category Mapping:
- * Automatically maps user terminology to standardized list of catagories, rejects non-standardized values.
+ * Automatically maps user terminology to standardized list of categories, rejects non-standardized values.
+ *
+ * Error Handling:
+ * - Translates Mistral HTTP errors (400/401/402/403/429/5xx/504) into specific, actionable IllegalStateExceptions using the error body's code and message
  *
  * Usage:
 

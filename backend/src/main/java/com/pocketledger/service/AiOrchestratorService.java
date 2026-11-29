@@ -1,41 +1,38 @@
 /**
  * Executor for complex multi-step transaction operations requiring database interaction.
  *
- * Handles write actions that cannot be fulfilled by simple single-query repository calls.
- * Coordinates validation, database reads, modifications, and saves while enforcing
- * business rules and safety constraints.
+ * Handles write actions (and keyword search) that cannot be fulfilled by simple
+ * single-query repository calls. Coordinates validation, database reads, modifications,
+ * and saves while enforcing business rules and safety constraints.
  *
- * Supported Operations:
- * 1. CREATE_TRANSACTION: Validates and persists new transaction records
- * 2. DELETE_TRANSACTION: Single-record deletion with ambiguity protection (>1 match blocked)
- * 3. UPDATE_SINGLE_TRANSACTION: Partial updates preserving unspecified fields
- * 4. UPDATE_TRANSACTION_TYPE_BULK: Mass recategorization by keyword matching
- * 5. SEARCH_TRANSACTIONS_BY_KEYWORD: Name-based substring search with result limiting
-
+ * Supported Operations (dispatched via executeComplexOperation):
+ * 1. UPDATE_TRANSACTION_TYPE_BULK  --> bulkUpdateCategory()
+ *    Mass recategorization: finds transactions whose NAME contains the search criteria
+ *    (falling back to the description if no name matches) and moves them all to the
+ *    new category, enforced case-insensitively against VALID_CATEGORIES ("Other" fallback).
+ * 2. UPDATE_SINGLE_TRANSACTION     --> updateSingleTransaction()
+ *    Finds a single transaction by keyword, type, or date (keyword first), refuses
+ *    ambiguous matches (>1 candidate), then applies a partial update, preserving
+ *    any fields the AI did not supply.
+ * 3. SEARCH_TRANSACTIONS_BY_KEYWORD --> searchTransactions()
+ *    Name-first substring search with description fallback; returns up to 10
+ *    formatted results.
+ * 4. CREATE_TRANSACTION            --> createTransaction()
+ *    Validates category, amount, and date (silent fallback to "Other"/today) and
+ *    persists a new non-recurring transaction.
+ * 5. DELETE_TRANSACTION            --> deleteTransaction()
+ *    Deletes by keyword, type, or date (keyword first). Ambiguous matches (>1) are
+ *    blocked unless the user explicitly confirmed "delete all" via match_scope —
+ *    the user-facing approval gate itself lives in AiAssistantController's
+ *    confirmation flow.
+ *
+ * Conventions:
+ * - Categories are enforced case-insensitively against VALID_CATEGORIES (16 values)
+ * - Amount/date parsing is delegated to AiActionParameters; parseDate() falls
+ *   back to today on missing or malformed input
+ * - Every path returns a human-readable response string; "no match" and
+ *   "need more detail" cases never throw
  */
-
-
-
-/*
-
-    Allows for execution of complex multi-step operations that are not just simple repository calls.
-
-
-    Bulk Updates: Finds transactions by keyword in description, recategorizes all
-    Multi-Step Fix: Suggests categories for uncategorized transactions
-    Safe Deletion: Prevents mass deletion by requiring user approval
-    Parameter Parsing: Amount/date parsing with fallback defaults
-
-    Operations handed:
-    UPDATE_TRANSACTION_TYPE_BULK   --> bulkUpdateCategory()
-    MULTI_STEP_TRANSACTION_FIX     --> multiStepFix()
-    SEARCH_TRANSACTIONS_BY_KEYWORD --> searchTransactions()
-    CREATE_TRANSACTION             --> createTransaction()
-    DELETE_TRANSACTION             --> deleteTransaction()
-
-
-    
-*/
 
 package com.pocketledger.service;
 
