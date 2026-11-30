@@ -306,7 +306,7 @@ public class AiAssistantController {
                     "I'll recategorise every transaction whose description contains \"%s\" to \"%s\".",
                     p.getOrDefault("search_criteria", "?"), p.getOrDefault("new_type", "?"));
             case "CREATE_TRANSACTION" -> String.format(
-                    "I'll add a %s called \"%s\" for $%s dated %s.",
+                    "I'll add a %s transaction called \"%s\" for $%s dated %s.",
                     p.getOrDefault("type", "transaction"),
                     p.getOrDefault("name", "unnamed"),
                     p.getOrDefault("amount", "?"),

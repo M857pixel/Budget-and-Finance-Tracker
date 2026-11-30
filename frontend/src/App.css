@@ -490,6 +490,11 @@ sup {
   white-space: nowrap;
 }
 
+.transaction-history .history-repeat-heading {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
 .transaction-field-editor {
   min-width: 160px;
 }

@@ -816,7 +816,7 @@ function App() {
                                     <thead><tr>
                                         <th scope="col">Name</th><th scope="col">Transaction type</th>
                                         <th scope="col">Amount</th><th scope="col">Date</th><th scope="col">Description</th>
-                                        <th scope="col">Repeat monthly</th>
+                                        <th scope="col" className="history-repeat-heading">Monthly</th>
                                         <th scope="col" aria-label="Actions" />
                                     </tr></thead>
                                     <tbody>{transactions.map((transaction) => (
