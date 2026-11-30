@@ -1,194 +1,67 @@
-# Budget-and-Finance-Tracker
-This is a student budget and finance tracker that would allow the user to input and view there finances over the span of 
-time to helpe people budget and better plan with their money.
+# PocketLedger · Budget and Finance Tracker
 
+PocketLedger is a student software engineering project for tracking personal finances. You can create an account, record or import transactions from CSV, schedule recurring transactions, and track spending against monthly budgets. The AI assistant requires a Mistral API key.
 
-# Budget and Finance Tracker
+The React and TypeScript frontend lives in [frontend/](frontend/), the Spring Boot API in [backend/](backend/), and the PostgreSQL schema migrations in [supabase/migrations/](supabase/migrations/).
 
-A team software engineering project for tracking personal finances, budgets, and transactions.
+## 1. Clone the project in IntelliJ IDEA
 
-## Tech Stack
+You’ll need IntelliJ IDEA, Git, Java JDK 21, Node.js 24 with npm, and the **final project report**.
 
-- IntelliJ IDEA
-- Git and GitHub
-- React
-- TypeScript
-- Vite
-- Java 21
-- Spring Boot
-- Maven
-- Supabase PostgreSQL
+1. In IntelliJ, choose **Get from VCS** or **File > New > Project from Version Control**.
+2. Clone `https://github.com/M857pixel/Budget-and-Finance-Tracker.git` and open the repository root.
+3. Set the project SDK to **Java 21** under **File > Project Structure**. If IntelliJ prompts you to import Maven, load `backend/pom.xml` and let it resolve the dependencies.
 
-## Project Structure
+## 2. Configure and start the backend
 
-```text
-Budget-and-Finance-Tracker/
-├── backend/      # Java Spring Boot backend
-├── frontend/     # React + TypeScript frontend
-├── docs/         # Project documentation
-├── supabase/     # Supabase/database files
-└── README.md
-```
+The report supplies `SUPABASE_DB_URL` for the team’s existing Supabase database, along with the other environment variables needed for evaluation. The team manages the database migrations.
 
-More folders can be added by team members as they are needed.
+1. In IntelliJ, open **Run > Edit Configurations**, add an **Application** configuration, and name it `BackendApplication`.
+2. Set the main class to `com.pocketledger.BackendApplication`, the JRE to **Java 21**, and the classpath module to the Maven backend module.
+3. In **Environment variables**, enter the variables from the final report as name/value entries. Paste the entire JDBC URL as the value of `SUPABASE_DB_URL`. Set `FRONTEND_AUTO_START=false` so you can start Vite separately in step 3.
+4. Save and run `BackendApplication`. Open [http://localhost:8080/api/hello](http://localhost:8080/api/hello) to confirm the API is running.
 
-## Required Software
+Keep the run configuration local to IntelliJ and keep the report’s credentials out of Git.
 
-Install the following before working on the project:
+## 3. Start the frontend
 
-- IntelliJ IDEA
-- Git
-- Node.js
-- Java JDK 21
-
-You can check your installations with:
-
-```bash
-git --version
-node --version
-npm --version
-java -version
-javac -version
-```
-
-## Getting the Project
-
-Clone the GitHub repository through IntelliJ.
-
-1. Open IntelliJ IDEA.
-2. Select **Get from VCS** or **Git > Clone**.
-3. Sign in with your own GitHub account.
-4. Select the Budget-and-Finance-Tracker repository.
-5. Clone and open the project.
-
-Each team member should use their own GitHub account so commits are credited to the correct person.
-
-## Supabase Setup
-
-Each team member should use their own Supabase account and have access to the shared Supabase project.
-
-The backend requires an environment variable called:
-
-```text
-SUPABASE_DB_URL
-```
-
-In IntelliJ:
-
-1. Go to **Run > Edit Configurations**.
-2. Select the Spring Boot backend configuration.
-3. Make sure Java 21 and the backend module are selected.
-4. Add an environment variable named `SUPABASE_DB_URL`.
-5. Use the Supabase JDBC Session Pooler connection string as the value.
-6. Keep `sslmode=verify-full` in the JDBC URL to verify the database server.
-7. Apply and save the configuration.
-
-The backend bundles the public Supabase CA certificate and automatically supplies
-its file path to the PostgreSQL driver. Existing `sslrootcert` URL parameters are
-replaced at startup, so teammates do not need to download a certificate or match
-a particular working directory. This applies to Supabase database and pooler hosts.
-The certificate is also included in packaged backend JARs.
-
-Keep database credentials in each developer's local environment or run configuration.
-
-Do not commit database passwords, API keys, or other secrets to GitHub.
-
-## Running the Backend
-
-The Spring Boot backend is located in:
-
-```text
-backend/
-```
-
-It can be started using the green Run button in IntelliJ.
-
-It can also be started from the terminal on Windows:
-
-```powershell
-cd backend
-.\mvnw.cmd spring-boot:run
-```
-
-The backend normally runs at:
-
-```text
-http://localhost:8080
-```
-
-## Running the Frontend
-
-From the project root:
+In IntelliJ’s **Terminal**, run these commands from the repository root:
 
 ```bash
 cd frontend
-npm install
-npm run dev
+npm ci
+npm run dev -- --strictPort
 ```
 
-The frontend normally runs at:
+Open [http://localhost:5173](http://localhost:5173). Keep the backend running in IntelliJ and the frontend running in the Terminal. If either port is busy, free port **8080** for Spring Boot or port **5173** for Vite before restarting the corresponding server.
 
-```text
-http://localhost:5173
-```
+## 4. Try PocketLedger
 
-`npm install` normally only needs to be run after first cloning the project or when dependencies change.
+Follow the final report’s account and email instructions. Sign in with a test account, then use sample data to add a transaction or set a monthly budget. If the report’s configuration uses development mail, look in the configured `AUTH_DEV_OUTBOX` for verification and password-reset links. With no outbox path set, the backend uses the `pocketledger-mail` folder under Java’s temporary directory.
 
-## GitHub Workflow
+## Run tests
 
-Do not normally work directly on `main`.
+Run these commands from the repository root:
 
-Before starting a new task:
+| Check | Command |
+| --- | --- |
+| Backend unit and integration tests | `bash backend/mvnw -f backend/pom.xml test` |
+| Frontend component tests | `npm --prefix frontend test` |
+| Frontend production build | `npm --prefix frontend run build` |
+| BDD scenarios for password rules and budgets | `node frontend/features/run-bdd.ts` |
 
-```bash
-git checkout main
-git pull
-git checkout -b feature/your-feature-name
-```
+You can also run the backend tests from IntelliJ’s Maven tool window by selecting the backend’s **Lifecycle > test** goal. Run `npm ci` in `frontend/` before the frontend tests or build. The BDD runner tests application rules directly. To check the full system, use the browser to register, verify your account, sign in, and save a transaction or budget against the team’s Supabase database.
 
-Example:
+## Troubleshooting
 
-```bash
-git checkout -b feature/transaction-page
-```
+| Symptom | What to check |
+| --- | --- |
+| Backend reports a database connection error | Compare `SUPABASE_DB_URL` in the IntelliJ backend run configuration with the value in the final report. |
+| Backend reports a missing table or column | Confirm the configuration uses the report’s database and contact the team if the schema error persists. |
+| The page loads but requests fail | Open the frontend at `http://localhost:5173` and check `http://localhost:8080/api/hello`. |
+| Signup succeeds but you cannot sign in | Follow the report’s email verification instructions for the configured mail mode. |
+| `./bdd` fails on macOS or Linux | Run `node frontend/features/run-bdd.ts` from the repository root with Node.js 24. The `bdd.cmd` wrapper is for Windows. |
 
-After completing work:
+## Contributing
 
-```bash
-git add .
-git commit -m "Add transaction page"
-git push -u origin feature/transaction-page
-```
-
-Then:
-
-1. Open a Pull Request on GitHub.
-2. Have another team member review the Pull Request.
-3. Make any needed changes.
-4. Merge the Pull Request into `main`.
-
-## Team Rules
-
-- Use your own GitHub account.
-- Use your own Supabase account.
-- Do not share account passwords.
-- Do not commit passwords, API keys, or secrets.
-- Use branches for development.
-- Use Pull Requests to merge work into `main`.
-- Have another team member review Pull Requests.
-- Pull the newest version of `main` before starting new work.
-- Team members may create additional folders and organize their work as the project grows.
-
-## Current Base Setup
-
-The current project provides the basic foundation for:
-
-```text
-React + TypeScript Frontend
-            ↓
-Java Spring Boot Backend
-            ↓
-Supabase PostgreSQL Database
-```
-
-The team will build the project's features and additional structure from this foundation.
+Pull the latest `main` before starting a task, work on a feature branch, and open a pull request for teammate review before merging. Keep passwords and API keys out of commits.
