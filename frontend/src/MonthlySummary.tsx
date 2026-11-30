@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { calculateBudgetBreakdown } from './budgetBreakdown'
 import EditableAmount from './EditableAmount'
 import fitAmount from './fitAmount'
 import useEditableAmount from './useEditableAmount'
@@ -85,9 +86,10 @@ export default function MonthlySummary({ userId, refresh }: { userId: number; re
     const total = current?.totals?.total
     const spent = current?.totals?.spent
     const limit = budget?.amount
-    const breakdown = spent !== undefined && limit !== undefined ? [
-        { label: 'Spent', value: Math.min(spent, limit), amount: dollars.format(spent), fill: '#a487ff' },
-        { label: 'Remaining', value: Math.max(0, limit - spent), amount: dollars.format(Math.max(0, limit - spent)), fill: 'var(--subtext)' },
+    const breakdown = spent !== undefined && limit !== undefined ? calculateBudgetBreakdown(limit, spent) : null
+    const slices = breakdown && spent !== undefined ? [
+        { label: 'Spent', value: breakdown.used, amount: dollars.format(spent), fill: '#a487ff' },
+        { label: 'Remaining', value: breakdown.remaining, amount: dollars.format(breakdown.remaining), fill: 'var(--subtext)' },
     ] : null
     const cards = useRef<HTMLDivElement>(null)
 
@@ -113,18 +115,18 @@ export default function MonthlySummary({ userId, refresh }: { userId: number; re
             <div className="summary-layout">
                 <section className="summary-card budget-breakdown" aria-labelledby="budget-breakdown-title">
                     <h2 id="budget-breakdown-title">Monthly Budget Breakdown</h2>
-                    {breakdown && limit !== undefined && spent !== undefined ? <>
+                    {breakdown && slices && limit !== undefined ? <>
                         {limit > 0 && <div className="budget-breakdown-plot">
-                            <Suspense fallback={null}><DonutChart data={breakdown} height={188} /></Suspense>
+                            <Suspense fallback={null}><DonutChart data={slices} height={188} /></Suspense>
                         </div>}
                         <ul>
-                            {breakdown.map(slice => <li key={slice.label}>
+                            {slices.map(slice => <li key={slice.label}>
                                 <span className="budget-swatch" style={{ backgroundColor: slice.fill }} aria-hidden="true" />
                                 {slice.label} <strong>{slice.amount}</strong>
                             </li>)}
                         </ul>
                         {limit === 0 ? <p>Set a monthly budget to see the chart.</p>
-                            : spent > limit && <p>Over budget by {dollars.format(spent - limit)}.</p>}
+                            : breakdown.overBudget > 0 && <p>Over budget by {dollars.format(breakdown.overBudget)}.</p>}
                     </> : <p role="status">{budget?.error || current?.error ? 'Unavailable' : 'Loading...'}</p>}
                 </section>
                 <div className="summary-cards" ref={cards}>

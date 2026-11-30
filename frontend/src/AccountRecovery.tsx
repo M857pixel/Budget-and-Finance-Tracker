@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import PasswordRequirements, { meetsPasswordRequirements } from './PasswordRequirements'
+import PasswordRequirements from './PasswordRequirements'
+import { meetsPasswordRequirements } from './passwordRules'
 
 export default function AccountRecovery({ mode, email, back }: { mode: string; email: string; back: () => void }) {
     const params = new URLSearchParams(window.location.hash.slice(1))
