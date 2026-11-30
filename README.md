@@ -8,13 +8,14 @@ The React and TypeScript frontend lives in [frontend/](frontend/), the Spring Bo
 
 You’ll need IntelliJ IDEA, Git, Java JDK 21, Node.js 24 with npm, and the **final project report**.
 
-1. In IntelliJ, choose **Get from VCS** or **File > New > Project from Version Control**.
-2. Clone `https://github.com/M857pixel/Budget-and-Finance-Tracker.git` and open the repository root.
-3. Set the project SDK to **Java 21** under **File > Project Structure**. If IntelliJ prompts you to import Maven, load `backend/pom.xml` and let it resolve the dependencies.
+1. In IntelliJ, Clone `https://github.com/M857pixel/Budget-and-Finance-Tracker.git` and open the repository root.
+2. Set the project SDK to **Java 21** under **File > Project Structure**. If IntelliJ prompts you to import Maven, Right click pom.xml and select Add as Maven Project then load `backend/pom.xml` and let it resolve the dependencies.
 
 ## 2. Configure and start the backend
 
 The report supplies `SUPABASE_DB_URL` for the team’s existing Supabase database, along with the other environment variables needed for evaluation. The team manages the database migrations.
+
+Verify that Node.js 24 is installed with `node --version`. If not installed, download from `nodejs.org/en/download`. Ensure IntelliJ has been restarted before continuing.
 
 1. In IntelliJ, open **Run > Edit Configurations**, add an **Application** configuration, and name it `BackendApplication`.
 2. Set the main class to `com.pocketledger.BackendApplication`, the JRE to **Java 21**, and the classpath module to the Maven backend module.
